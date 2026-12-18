@@ -316,3 +316,8 @@ public class PlayerCombatState : BaseState
 ```
 
 This prevents the game from changing the rigid body's velocity every frame, only altering it when the player has actually inputted something different from what they did last frame, making the game more performant. This is done by comparing the last stored movement input to the current one, and setting a boolean movementChanged to the result of that check. Only if it is true will the player's velocity change, and once the movement input has been applied, the cache is no longer out of date and the boolean is set to false again to prevent further updates.
+
+The DLL used was DOTween:
+https://assetstore.unity.com/packages/tools/animation/dotween-hotween-v2-27676#description
+
+I used DoTween to interpolate the enemies color after being hit, helping to provide more visual appeal by having the transition be gradual rather then sudden.
