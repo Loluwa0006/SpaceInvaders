@@ -18,6 +18,7 @@ public class ScoreManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+        Instance = this;
         ScoreChanged.AddListener(OnScoreChanged);
     }
 
