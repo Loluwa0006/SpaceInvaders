@@ -269,3 +269,50 @@ public class ObjectPool<T> where T : class
 ```
 
 The object pool uses a queue system so that the the object requested is the one that hasn't been in use for the longest time, helping to prevent cases where a bullet or an enemy that should still exists gets replaced over one that isn't in use.
+
+For dirty flag, I used it in the player combat state:
+```
+using UnityEngine;
+
+public class PlayerCombatState : BaseState
+{
+    [SerializeField] PlayerEntity playerEntity;
+    [SerializeField] float movementSpeed = 5f;
+
+    [SerializeField] float fireCooldown = 0.2f;
+    float movementInput = 0;
+
+    bool movementChanged = false;
+
+    float cooldownTracker = 0.0f;
+    public override void Process()
+    {
+        float newMovementInput = Input.GetAxisRaw("Horizontal");
+        if (newMovementInput != movementInput)
+        {
+            movementChanged = true;
+            movementInput = newMovementInput;
+        }
+        cooldownTracker = Mathf.MoveTowards(cooldownTracker, 0.0f, Time.deltaTime);
+    }
+
+    public override void PhysicsProcess()
+    {
+        if (movementChanged)
+        {
+            //lateral movement only
+            playerEntity.rigidBody.linearVelocity = new Vector2(movementInput * movementSpeed, 0);
+            movementChanged = false;
+        }
+        if (Input.GetKey(KeyCode.Space) && cooldownTracker <= 0.01f)
+        {
+            var bullet = GameManager.Instance.GetNewBullet(playerEntity.transform.position);
+            bullet.transform.position = playerEntity.transform.position;
+            cooldownTracker = fireCooldown;
+        }
+    }
+}
+
+```
+
+This prevents the game from changing the rigid body's velocity every frame, only altering it when the player has actually inputted something different from what they did last frame, making the game more performant. This is done by comparing the last stored movement input to the current one, and setting a boolean movementChanged to the result of that check. Only if it is true will the player's velocity change, and once the movement input has been applied, the cache is no longer out of date and the boolean is set to false again to prevent further updates.
