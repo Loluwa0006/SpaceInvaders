@@ -24,10 +24,6 @@ public class GameFactory : MonoBehaviour
     [SerializeField] float basicProjectileSpeed = 10f;  
 
 
-    public ObjectPool<BaseProjectile> projectilePool;
-    public ObjectPool<BaseEnemy> enemyPool;
-
-
     public void Awake()
     {
         if (Instance != null && Instance != this)
@@ -35,56 +31,44 @@ public class GameFactory : MonoBehaviour
             Destroy(gameObject);
         }
         Instance = this;
-        projectilePool = CreateProjectilePool(ProjectileType.Basic, numberOfProjectiles, basicProjectileSpeed);
-        enemyPool = CreateEnemyPool(numberOfEnemies);
     }
-    ObjectPool<BaseProjectile> CreateProjectilePool(ProjectileType type,int numberOfProjectiles, float speed)
+    public BaseProjectile CreateNewProjectile(ProjectileType type)
     {
         switch (type)
         {
             default:
-                List<BaseProjectile> projectiles = new List<BaseProjectile>();
-                for (int i = 0; i < numberOfProjectiles; i++)
-                {
-                    var bullet = Instantiate(basicProjectile);
-                    bullet.Initialize(speed);
-                    projectiles.Add(bullet);
-                }
-                var pool = new ObjectPool<BaseProjectile>();
-                pool.AddToPool(projectiles);
-                return pool;
+                var bullet = Instantiate(basicProjectile);
+                bullet.Initialize();
+                return bullet;
         }
     }
 
-    ObjectPool<BaseEnemy> CreateEnemyPool(int numberOfEnemies)
+    public List<BaseProjectile> CreateNewProjectiles(int numberOfProjectiles, ProjectileType type)
     {
+        List<BaseProjectile> projectiles = new();
+        for (int i = 0; i < numberOfProjectiles; i++)
+        {
+            projectiles.Add(CreateNewProjectile(type));
+        }
+        return projectiles;
+    }
+
+    public BaseEnemy CreateNewEnemy()
+    {
+        var enemy = Instantiate(basicEnemy);
+        enemy.Initialize();
+        enemy.enemyKilled.AddListener(WaveManager.Instance.OnEnemyKilled);
+        return enemy;
+    }
+
+    public List<BaseEnemy> CreateNewEnemies(int numberOfEnemies)
+    {
+        List<BaseEnemy> enemies = new();
         for (int i = 0; i < numberOfEnemies; i++)
         {
-            var enemy = Instantiate(basicEnemy);
-            enemyPool.AddToPool(enemy);
+            enemies.Add(CreateNewEnemy());
         }
-        return enemyPool;
-    }
-
-    public BaseProjectile GetNewBullet(Vector2 spawnPos)
-    {
-        if (projectilePool.HasObjectsInPool())
-        {
-            var bullet = projectilePool.GetNewObject();
-            bullet.gameObject.SetActive(true);
-            return bullet;
-        }
-        return null;
-    }
-
-    public BaseEnemy GetNewEnemy(Vector2 spawnPos)
-    {
-        if (enemyPool.HasObjectsInPool())
-        {
-            var enemy = enemyPool.GetNewObject();
-            return enemy;
-        }
-        return null;
+        return enemies;
     }
 
 }

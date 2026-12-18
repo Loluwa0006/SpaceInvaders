@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1995224030815411746}
   - component: {fileID: 9096631987713168544}
   - component: {fileID: 5808619880939846526}
+  - component: {fileID: 6517772738564525280}
   m_Layer: 0
   m_Name: GenericEnemy
   m_TagString: Enemy
@@ -167,3 +168,24 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &6517772738564525280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3740738458995211327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e68d6f1b205dae4d88367fdcbd86adb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BaseEnemy
+  sprite: {fileID: 1995224030815411746}
+  hurtbox: {fileID: 9096631987713168544}
+  rigidBody: {fileID: 5808619880939846526}
+  deathDuration: 0.5
+  health: 1
+  speed: 2
+  enemyKilled:
+    m_PersistentCalls:
+      m_Calls: []
