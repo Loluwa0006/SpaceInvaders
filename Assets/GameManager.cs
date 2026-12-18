@@ -7,6 +7,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance;
 
     [SerializeField] GameFactory gameFactory;
+    [SerializeField] WaveManager waveManager;
     [SerializeField] int numberOfProjectiles = 100;
     [SerializeField] int numberOfEnemies = 50;
     [SerializeField] PlayerEntity playerEntity;
@@ -19,7 +20,7 @@ public class GameManager : MonoBehaviour
 
 
 
-    private void Awake()
+    private void Start()
     {
         if (Instance != null && Instance != this)
         {
@@ -33,6 +34,8 @@ public class GameManager : MonoBehaviour
         enemyPool = new ObjectPool<BaseEnemy>();
         enemyPool.AddToPool(gameFactory.CreateNewEnemies(numberOfEnemies));
         DeathScreen.SetActive(false);
+
+        waveManager.StartNewWave();
     }
 
     public BaseProjectile GetNewBullet(Vector2 spawnPos)
@@ -65,6 +68,7 @@ public class GameManager : MonoBehaviour
 
     public void RestartGame()
     {
+        Time.timeScale = 1.0f;
         SceneManager.LoadScene("GameScene");
     }
 }

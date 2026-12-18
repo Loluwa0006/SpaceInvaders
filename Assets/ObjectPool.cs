@@ -50,6 +50,10 @@ public class ObjectPool<T> where T : class
         return pool.Count > 0;
     }
 
+    public int GetNumberOfObjectsInPool()
+    {
+        return pool.Count;
+    }
     public bool HasObjectInPool(T objType)
     {
         return pool.Contains(objType);

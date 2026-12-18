@@ -155,6 +155,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BaseProjectile
   rigidBody: {fileID: 5767074170162697231}
   spriteRenderer: {fileID: 3263149638610014125}
+  damage: 1
+  speed: 5
 --- !u!50 &5767074170162697231
 Rigidbody2D:
   serializedVersion: 5

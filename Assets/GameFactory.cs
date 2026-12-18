@@ -19,10 +19,6 @@ public class GameFactory : MonoBehaviour
     }
     [SerializeField] BaseProjectile basicProjectile;
     [SerializeField] BaseEnemy basicEnemy;
-    [SerializeField] int numberOfProjectiles = 100;
-    [SerializeField] int numberOfEnemies = 50;
-    [SerializeField] float basicProjectileSpeed = 10f;  
-
 
     public void Awake()
     {
@@ -58,6 +54,14 @@ public class GameFactory : MonoBehaviour
         var enemy = Instantiate(basicEnemy);
         enemy.Initialize();
         enemy.enemyKilled.AddListener(WaveManager.Instance.OnEnemyKilled);
+        if (ScoreManager.Instance != null)
+        {
+            enemy.enemyKilled.AddListener(ScoreManager.Instance.OnEnemyKilled);
+        }
+        else
+        {
+            Debug.LogWarning("Could not find score manager");
+        }
         return enemy;
     }
 

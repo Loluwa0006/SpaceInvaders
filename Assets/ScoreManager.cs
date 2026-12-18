@@ -5,14 +5,14 @@ using UnityEngine.Events;
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public class ScoreManager : MonoBehaviour
 {
-    public static ScoreManager Instance {set; get; }
+    public static ScoreManager Instance;
 
     public UnityEvent<int> ScoreChanged = new();
 
     [SerializeField] TMP_Text scoreDisplay;
     int score = 0;
 
-    public void Start()
+    public void Awake()
     {
         if (Instance != null && Instance != this)
         {
@@ -20,6 +20,11 @@ public class ScoreManager : MonoBehaviour
         }
         Instance = this;
         ScoreChanged.AddListener(OnScoreChanged);
+    }
+
+    public void OnEnemyKilled(BaseEnemy enemy)
+    {
+        ScoreChanged.Invoke(enemy.ScoreWorth);
     }
 
     void OnScoreChanged(int scoreDelta)

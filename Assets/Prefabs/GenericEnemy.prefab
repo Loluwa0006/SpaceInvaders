@@ -183,9 +183,12 @@ MonoBehaviour:
   sprite: {fileID: 1995224030815411746}
   hurtbox: {fileID: 9096631987713168544}
   rigidBody: {fileID: 5808619880939846526}
+  normalColor: {r: 0, g: 0, b: 0, a: 0}
+  deathColor: {r: 1, g: 0, b: 0, a: 1}
   deathDuration: 0.5
   health: 1
-  speed: 2
+  speed: 1
+  scoreWorth: 100
   enemyKilled:
     m_PersistentCalls:
       m_Calls: []
