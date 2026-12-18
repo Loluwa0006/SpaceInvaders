@@ -317,6 +317,146 @@ public class PlayerCombatState : BaseState
 
 This prevents the game from changing the rigid body's velocity every frame, only altering it when the player has actually inputted something different from what they did last frame, making the game more performant. This is done by comparing the last stored movement input to the current one, and setting a boolean movementChanged to the result of that check. Only if it is true will the player's velocity change, and once the movement input has been applied, the cache is no longer out of date and the boolean is set to false again to prevent further updates.
 
+For Observer, I used the score manager:
+
+```
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+public class ScoreManager : MonoBehaviour
+{
+    public static ScoreManager Instance;
+
+    public UnityEvent<int> ScoreChanged = new();
+
+    [SerializeField] TMP_Text scoreDisplay;
+    int score = 0;
+
+    public void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+        }
+        Instance = this;
+        ScoreChanged.AddListener(OnScoreChanged);
+    }
+
+    public void OnEnemyKilled(BaseEnemy enemy)
+    {
+        ScoreChanged.Invoke(enemy.ScoreWorth);
+    }
+
+    void OnScoreChanged(int scoreDelta)
+    {
+        score += scoreDelta;
+        scoreDisplay.text = "Score: " + score.ToString();
+
+    }
+
+    private void OnDestroy()
+    {
+        ScoreChanged.RemoveAllListeners();
+    }
+}
+```
+
+```
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.Events;
+
+public class BaseEnemy : MonoBehaviour
+{
+
+    [SerializeField] SpriteRenderer sprite;
+    [SerializeField] Collider2D hurtbox;
+    [SerializeField] Rigidbody2D rigidBody;
+
+    [SerializeField] Color normalColor;
+    [SerializeField] Color deathColor = Color.red;
+
+    [SerializeField] float deathDuration = 0.0f;
+
+    [SerializeField] int health = 1;
+
+    [SerializeField] float speed = 2.0f;
+
+    [SerializeField] int scoreWorth = 100;
+
+    public int ScoreWorth { get => scoreWorth; }
+
+    public UnityEvent<BaseEnemy> enemyKilled = new();
+
+    bool isAlive = false;
+
+    int currentHealth;
+    public virtual void Initialize()
+    {
+        normalColor = sprite.color;
+        Deactivate();
+    }
+    public virtual void Deactivate()
+    {
+        hurtbox.enabled = false;
+        sprite.enabled = false;
+        rigidBody.simulated = false;
+    }
+
+    public virtual void Activate()
+    {
+        hurtbox.enabled = true;
+        sprite.enabled = true;
+        rigidBody.simulated = true;
+        rigidBody.linearVelocity = new Vector2(0, -speed);
+        sprite.color = normalColor;
+        isAlive = true;
+        currentHealth = health;
+
+    }
+
+    public void OnDamageTaken(int damage)
+    {
+        currentHealth -= damage;
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+        Debug.Log("Current health is " + currentHealth);
+     }
+
+    public virtual async void Die()
+    {
+        if (!isAlive) return;
+        isAlive = false;
+        rigidBody.simulated = false;
+        await sprite.DOColor(deathColor, deathDuration).AsyncWaitForCompletion();
+        enemyKilled.Invoke(this);
+        Deactivate();
+    }
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.TryGetComponent(out BaseProjectile projectile))
+        {
+            projectile.Deactivate();
+            OnDamageTaken(projectile.Damage);
+        }
+        else if (collision.TryGetComponent(out EnemyGoal goal))
+        {
+            GameManager.Instance.OnGameOver();
+        }
+    }
+}
+
+```
+
+Enemies subscribe to this function when they are created by the factory. The score manager is capable of extracting a value scoreWorth from the enemy when the enemy is killed, allowing for enemies of any type to increase the score regardless of what type of it is, since the value is stored in the base enemy class.
+
+
+Using the observer method allows for better performance and more coherent architecture then constant polling. The score manager does not need to know anything about the enemies , and the enemies don't need to know whether or not the score manager exists. This provides more scalability as since there's no hard dependency, any entity that extends from the base enemy class will be able to utilize the score system immediately. As well, since its only performing the function when the event is triggered, its more performant, allowing me to evade some of the potential performance that would come if the score manager had called update every function.
+
 The DLL used was DOTween:
 https://assetstore.unity.com/packages/tools/animation/dotween-hotween-v2-27676#description
 
